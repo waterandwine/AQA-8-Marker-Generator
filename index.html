@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQA GCSE Music — Elements Randomiser</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple-50: #EEEDFE;
+    --purple-100: #CECBF6;
+    --purple-200: #AFA9EC;
+    --purple-400: #7F77DD;
+    --purple-600: #534AB7;
+    --purple-800: #3C3489;
+    --purple-900: #26215C;
+    --coral-50: #FAECE7;
+    --coral-200: #F0997B;
+    --coral-600: #993C1D;
+    --amber-50: #FAEEDA;
+    --amber-200: #EF9F27;
+    --amber-600: #854F0B;
+    --bg: #FAF9F7;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.1);
+    --border-soft: rgba(0,0,0,0.06);
+    --text-primary: #1a1814;
+    --text-secondary: #6b6760;
+    --text-muted: #a09c96;
+  }
+
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text-primary); min-height: 100vh; }
+
+  .site-header {
+    background: var(--purple-900);
+    padding: 2.5rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(255,255,255,0.03) 40px, rgba(255,255,255,0.03) 41px);
+  }
+  .site-header .badge {
+    display: inline-block;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 20px;
+    background: rgba(255,255,255,0.12); color: var(--purple-100);
+    margin-bottom: 14px; position: relative;
+  }
+  .site-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 700; color: #fff; line-height: 1.15; position: relative;
+  }
+  .site-header h1 em { font-style: italic; color: var(--purple-100); }
+  .site-header p { font-size: 14px; color: rgba(255,255,255,0.55); margin-top: 8px; position: relative; }
+
+  .container { max-width: 780px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card-title { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 1rem; }
+
+  .elements-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .chip {
+    cursor: pointer; padding: 7px 15px; border-radius: 20px;
+    font-size: 13px; font-weight: 500;
+    border: 1.5px solid var(--border);
+    background: var(--bg); color: var(--text-secondary);
+    transition: all 0.15s ease; user-select: none;
+  }
+  .chip:hover { border-color: var(--purple-400); color: var(--purple-600); background: var(--purple-50); }
+  .chip.on { background: var(--purple-600); border-color: var(--purple-600); color: #fff; }
+
+  .controls-row { display: flex; gap: 8px; align-items: center; margin-top: 1rem; flex-wrap: wrap; }
+
+  .btn-sm {
+    font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+    padding: 5px 13px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--text-secondary); cursor: pointer; transition: all 0.1s;
+  }
+  .btn-sm:hover { background: var(--bg); color: var(--text-primary); }
+  #selCount { font-size: 12px; color: var(--text-muted); margin-left: auto; }
+
+  .btn-generate {
+    display: block; width: 100%; padding: 15px;
+    font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700;
+    background: var(--purple-600); color: #fff; border: none; border-radius: 12px;
+    cursor: pointer; transition: background 0.15s, transform 0.1s;
+    margin-bottom: 1.5rem; letter-spacing: 0.01em;
+  }
+  .btn-generate:hover { background: var(--purple-800); }
+  .btn-generate:active { transform: scale(0.99); }
+
+  #resultArea { display: none; }
+
+  .result-piece-bar {
+    background: linear-gradient(135deg, var(--purple-800), var(--purple-600));
+    border-radius: 12px 12px 0 0; padding: 1.25rem 1.5rem;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .piece-icon {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 20px;
+  }
+  .piece-name { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: #fff; }
+  .piece-meta { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+  .el-count-pill {
+    margin-left: auto; font-size: 11px; font-weight: 500;
+    padding: 4px 11px; border-radius: 20px;
+    background: rgba(255,255,255,0.15); color: #fff; flex-shrink: 0;
+  }
+
+  .elements-result {
+    background: var(--surface); border: 1px solid var(--border-soft); border-top: none;
+    padding: 1.25rem 1.5rem;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;
+  }
+  .el-card { background: var(--purple-50); border: 1px solid var(--purple-100); border-radius: 10px; padding: 10px 12px; }
+  .el-name { font-size: 13px; font-weight: 500; color: var(--purple-800); }
+  .el-focus { font-size: 11px; color: var(--purple-600); margin-top: 2px; }
+
+  .question-bar {
+    background: var(--surface); border: 1px solid var(--border-soft);
+    border-top: 1.5px dashed var(--purple-100); border-radius: 0 0 12px 12px;
+    padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;
+  }
+  .q-label {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .q-label::after { content: ''; flex: 1; height: 1px; background: var(--border-soft); }
+  .question-text {
+    font-family: 'Playfair Display', serif; font-size: 1.05rem; font-style: italic;
+    color: var(--text-primary); line-height: 1.6;
+    border-left: 3px solid var(--purple-400); padding-left: 14px;
+  }
+  .question-marks {
+    margin-top: 10px; font-size: 12px; font-weight: 500;
+    color: var(--purple-600); background: var(--purple-50);
+    display: inline-block; padding: 3px 10px; border-radius: 6px;
+  }
+
+  .error {
+    font-size: 13px; color: #993C1D; background: var(--coral-50);
+    border: 1px solid var(--coral-200); border-radius: 8px;
+    padding: 10px 14px; margin-bottom: 1rem; display: none;
+  }
+
+  /* ── BURST (in-flow card, shown after timer ends) ── */
+  #burst {
+    display: none;
+    background: var(--purple-900);
+    border-radius: 16px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .burst-emoji { font-size: 3rem; display: block; margin-bottom: 12px; }
+  .burst-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .burst-sub { font-size: 14px; color: var(--purple-100); margin-bottom: 1.5rem; }
+  .burst-dismiss {
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+    padding: 11px 28px; border-radius: 12px; border: none;
+    background: #fff; color: var(--purple-800); cursor: pointer;
+    transition: transform 0.1s, opacity 0.1s;
+  }
+  .burst-dismiss:hover { opacity: 0.9; transform: scale(1.02); }
+
+  /* ── TIMER ── */
+  #timerSection { display: none; margin-bottom: 1.5rem; }
+
+  .timer-card {
+    background: var(--surface); border: 1px solid var(--border-soft);
+    border-radius: 16px; padding: 1.75rem 1.5rem 1.5rem;
+    text-align: center; transition: background 0.5s, border-color 0.5s;
+  }
+  .timer-card.warning { background: var(--amber-50); border-color: var(--amber-200); }
+  .timer-card.danger  { background: var(--coral-50);  border-color: var(--coral-200); }
+  .timer-card.done    { background: var(--purple-900); border-color: var(--purple-900); }
+
+  .timer-label {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 1.25rem; transition: color 0.3s;
+  }
+  .timer-card.warning .timer-label { color: var(--amber-600); }
+  .timer-card.danger  .timer-label { color: var(--coral-600); }
+  .timer-card.done    .timer-label { color: var(--purple-100); }
+
+  .ring-wrap { position: relative; width: 160px; height: 160px; margin: 0 auto 1.25rem; }
+  .ring-wrap svg { transform: rotate(-90deg); display: block; }
+  .ring-bg { fill: none; stroke: var(--border-soft); stroke-width: 8; }
+  .ring-fg {
+    fill: none; stroke: var(--purple-400); stroke-width: 8; stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear, stroke 0.5s;
+  }
+  .timer-card.warning .ring-fg { stroke: var(--amber-200); }
+  .timer-card.danger  .ring-fg { stroke: var(--coral-200); }
+  .timer-card.done    .ring-fg { stroke: var(--purple-400); }
+
+  .ring-text {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700;
+    color: var(--text-primary); transition: color 0.3s;
+  }
+  .timer-card.warning .ring-text { color: var(--amber-600); }
+  .timer-card.danger  .ring-text { color: var(--coral-600); }
+  .timer-card.done    .ring-text { color: #fff; }
+
+  .timer-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 1.25rem; transition: color 0.3s; }
+  .timer-card.warning .timer-sub { color: var(--amber-600); }
+  .timer-card.danger  .timer-sub { color: var(--coral-600); }
+  .timer-card.done    .timer-sub { color: var(--purple-200); }
+
+  .timer-btn-row { display: flex; gap: 8px; justify-content: center; }
+
+  .btn-timer {
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+    padding: 9px 20px; border-radius: 10px;
+    border: 1.5px solid var(--purple-400);
+    background: var(--purple-600); color: #fff;
+    cursor: pointer; transition: background 0.15s, transform 0.1s;
+  }
+  .btn-timer:hover { background: var(--purple-800); }
+  .btn-timer:active { transform: scale(0.98); }
+  .btn-timer:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-timer.secondary { background: transparent; color: var(--purple-600); }
+  .btn-timer.secondary:hover { background: var(--purple-50); }
+  .timer-card.done .btn-timer { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.15); color: #fff; }
+  .timer-card.done .btn-timer:hover { background: rgba(255,255,255,0.25); }
+
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  .timer-card.danger .ring-text { animation: pulse 1s infinite; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  .fade-up { animation: fadeUp 0.35s ease; }
+
+  footer { text-align: center; font-size: 12px; color: var(--text-muted); padding-bottom: 2rem; }
+
+  @media (max-width: 500px) {
+    .site-header { padding: 2rem 1rem 1.5rem; }
+    .container { padding: 1.5rem 1rem 3rem; }
+    .card { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="badge">AQA GCSE Music</div>
+  <h1>Musical Elements <em>Randomiser</em></h1>
+  <p>Select elements · Generate a question · Practise your analysis</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <div class="card-title">Pieces &mdash; select which to include</div>
+    <div class="elements-grid" id="pieceGrid"></div>
+    <div class="controls-row">
+      <button class="btn-sm" onclick="selectAllPieces()">Select all</button>
+      <button class="btn-sm" onclick="selectNoPieces()">Deselect all</button>
+      <span id="pieceCount"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Musical Elements — select which to include</div>
+    <div class="elements-grid" id="elemGrid"></div>
+    <div class="controls-row">
+      <button class="btn-sm" onclick="selectAll()">Select all</button>
+      <button class="btn-sm" onclick="selectNone()">Deselect all</button>
+      <span id="selCount"></span>
+    </div>
+  </div>
+
+  <div class="error" id="errPiece">Please select at least 1 piece to generate a question.</div>
+  <div class="error" id="errMsg">Please select at least 3 elements to generate a question.</div>
+
+  <button class="btn-generate" onclick="generate()">✦ Generate random question</button>
+
+  <div id="resultArea">
+    <div class="fade-up">
+      <div class="result-piece-bar">
+        <div class="piece-icon">♪</div>
+        <div>
+          <div class="piece-name" id="rPiece"></div>
+          <div class="piece-meta" id="rMeta"></div>
+        </div>
+        <div class="el-count-pill" id="rPill"></div>
+      </div>
+      <div class="elements-result" id="rElements"></div>
+      <div class="question-bar">
+        <div class="q-label">Exam-style question</div>
+        <div class="question-text" id="rQuestion"></div>
+        <div class="question-marks" id="rMarks"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Time's up card — shown inline when timer ends -->
+  <div id="burst">
+    <div class="burst-emoji">🎵</div>
+    <div class="burst-title">Time's up!</div>
+    <div class="burst-sub">12 minutes — pens down</div>
+    <button class="burst-dismiss" onclick="dismissBurst()">Dismiss</button>
+  </div>
+
+  <!-- Timer -->
+  <div id="timerSection">
+    <div class="timer-card" id="timerCard">
+      <div class="timer-label" id="timerLabel">12 minute timer</div>
+      <div class="ring-wrap">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle class="ring-bg" cx="80" cy="80" r="70"/>
+          <circle class="ring-fg" id="ringFg" cx="80" cy="80" r="70"/>
+        </svg>
+        <div class="ring-text" id="ringText">12:00</div>
+      </div>
+      <div class="timer-sub" id="timerSub">Ready when you are</div>
+      <div class="timer-btn-row">
+        <button class="btn-timer" id="btnStart" onclick="startTimer()">Start timer</button>
+        <button class="btn-timer secondary" id="btnReset" onclick="resetTimer()" style="display:none">Reset</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Made for AQA GCSE Music revision &nbsp;·&nbsp; Pieces: Little Fly · I Know You Know · I Adore You · Beethoven Symphony No.1 in C major</footer>
+
+<script>
+const ELEMENTS = ['Rhythm','Melody','Tonality','Harmony','Metre','Texture','Dynamics','Fusion','Articulation','Timbre','Tempo'];
+
+// Non-Beethoven pieces
+const MODERN_PIECES = ['Little Fly','I Know You Know','I Adore You'];
+const COMPOSERS = { 'Little Fly':'the composer', 'I Know You Know':'Esperanza Spalding', 'I Adore You':'the artist' };
+
+// Beethoven sections
+const BEETHOVEN_FULL = 'Beethoven Symphony No.1 in C major, 1st Movement';
+const BEETHOVEN_SECTIONS = ['Exposition','Development','Recapitulation'];
+
+const FOCUSES = {
+  Rhythm:       ['syncopation','dotted rhythms','rhythmic ostinato','cross-rhythms','polyrhythm','off-beat accents'],
+  Melody:       ['stepwise motion','wide leaps','ornamental flourishes','melodic sequence','conjunct movement','motivic development'],
+  Tonality:     ['major/minor contrast','modal writing','pentatonic scale','chromatic inflection','tonal ambiguity','key changes'],
+  Harmony:      ['diatonic chords','dissonant clashes','pedal point','extended chords','harmonic rhythm','added 7ths and 9ths'],
+  Metre:        ['simple triple metre','compound time','irregular groupings','metre changes','hemiola','rhythmic displacement'],
+  Texture:      ['monophonic passages','homophonic texture','polyphonic layering','call and response','heterophony','sparse vs dense contrast'],
+  Dynamics:     ['sudden dynamic shifts','gradual crescendo','terraced dynamics','ppp to fff range','expressive shading','dramatic silences'],
+  Fusion:       ['cross-cultural instrumentation','genre blending','stylistic contrast','hybrid forms','world music influence','jazz-classical fusion'],
+  Articulation: ['staccato passages','legato phrasing','sharp accents','tenuto markings','pizzicato effect','detached bowing'],
+  Timbre:       ['distinctive instrumental colour','extended techniques','electronic processing','vocal quality','orchestration choices','tonal contrast'],
+  Tempo:        ['rubato passages','accelerando/rallentando','strict pulse','contrasting tempos','tempo markings','rhythmic flexibility']
+};
+
+const ADJ_BANKS = [
+  ['vivid','expressive','emotionally resonant'],['unique','distinctive','striking'],
+  ['colourful','textured','layered'],['engaging','captivating','compelling'],
+  ['innovative','creative','inventive'],['atmospheric','evocative','immersive'],
+  ['complex','intricate','sophisticated'],['powerful','dramatic','intense'],
+  ['cohesive','unified','well-crafted'],['memorable','distinctive','arresting'],
+];
+
+// Standard templates for modern pieces
+const TEMPLATES = [
+  (c,p,e) => `How does ${c} use ${e} in <em>${p}</em> to create a ${adj()} and ${adj()} piece of music?`,
+  (c,p,e) => `In what ways does ${c} employ ${e} throughout <em>${p}</em> to make the music feel ${adj()} and ${adj()}?`,
+  (c,p,e) => `Analyse how ${c} makes use of ${e} in <em>${p}</em> to produce a ${adj()}, ${adj()} listening experience.`,
+  (c,p,e) => `To what extent does ${c} use ${e} effectively in <em>${p}</em> to craft a ${adj()} and ${adj()} musical work?`,
+  (c,p,e) => `How are ${e} used by ${c} in <em>${p}</em> to make the music feel ${adj()} and ${adj()}?`,
+  (c,p,e) => `Discuss how ${c} manipulates ${e} in <em>${p}</em> in order to create something ${adj()} and ${adj()}.`,
+];
+
+// Beethoven-specific templates with classical ambiguous framing
+const BEETHOVEN_TEMPLATES = [
+  (sec,e) => `How does Beethoven use ${e} in the <em>${sec}</em> of <em>Symphony No.1 in C major</em> to create a ${adj()} and ${adj()} piece of classical music?`,
+  (sec,e) => `What makes the <em>${sec}</em> of Beethoven's <em>Symphony No.1</em> a convincing and ${adj()} example of a symphony?`,
+  (sec,e) => `How does Beethoven use ${e} to make the <em>${sec}</em> feel ${adj()} and ${adj()} for the listener?`,
+  (sec,e) => `In what ways does Beethoven's use of ${e} in the <em>${sec}</em> demonstrate the characteristics of a ${adj()} symphony?`,
+  (sec,e) => `How does Beethoven create a sense of ${adj()} tension and release through ${e} in the <em>${sec}</em>?`,
+  (sec,e) => `To what extent does Beethoven use ${e} effectively in the <em>${sec}</em> to fulfil the conventions of a ${adj()} classical symphony?`,
+  (sec,e) => `Analyse how Beethoven uses ${e} in the <em>${sec}</em> to produce a ${adj()} and ${adj()} orchestral texture.`,
+  (sec,e) => `How does Beethoven's handling of ${e} in the <em>${sec}</em> make this movement a ${adj()} piece of classical music?`,
+];
+
+function adj() { const b = ADJ_BANKS[rnd(ADJ_BANKS.length)]; return b[rnd(b.length)]; }
+function rnd(n) { return Math.floor(Math.random()*n); }
+
+const ALL_PIECE_OPTIONS = ['Little Fly','I Know You Know','I Adore You','Beethoven Symphony No.1'];
+let selectedPieces = new Set(ALL_PIECE_OPTIONS);
+let selected = new Set(ELEMENTS);
+
+function buildPieceGrid() {
+  const g = document.getElementById('pieceGrid');
+  g.innerHTML = '';
+  ALL_PIECE_OPTIONS.forEach(p => {
+    const c = document.createElement('div');
+    c.className = 'chip' + (selectedPieces.has(p) ? ' on' : '');
+    c.textContent = p;
+    c.onclick = () => { selectedPieces.has(p) ? selectedPieces.delete(p) : selectedPieces.add(p); buildPieceGrid(); };
+    g.appendChild(c);
+  });
+  document.getElementById('pieceCount').textContent = selectedPieces.size + ' selected';
+}
+function selectAllPieces() { selectedPieces = new Set(ALL_PIECE_OPTIONS); buildPieceGrid(); }
+function selectNoPieces()  { selectedPieces.clear(); buildPieceGrid(); }
+
+function buildGrid() {
+  const g = document.getElementById('elemGrid');
+  g.innerHTML = '';
+  ELEMENTS.forEach(el => {
+    const c = document.createElement('div');
+    c.className = 'chip' + (selected.has(el) ? ' on' : '');
+    c.textContent = el;
+    c.onclick = () => { selected.has(el) ? selected.delete(el) : selected.add(el); buildGrid(); };
+    g.appendChild(c);
+  });
+  document.getElementById('selCount').textContent = selected.size + ' selected';
+}
+function selectAll()  { selected = new Set(ELEMENTS); buildGrid(); }
+function selectNone() { selected.clear(); buildGrid(); }
+
+function shuffle(a) {
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){const j=rnd(i+1);[b[i],b[j]]=[b[j],b[i]];}
+  return b;
+}
+
+function generate() {
+  const errP = document.getElementById('errPiece');
+  const err  = document.getElementById('errMsg');
+  const pool = [...selected];
+
+  const piecePool = [...selectedPieces];
+  if (piecePool.length < 1) { errP.style.display='block'; err.style.display='none'; document.getElementById('resultArea').style.display='none'; return; }
+  errP.style.display = 'none';
+
+  if (pool.length < 3) { err.style.display='block'; document.getElementById('resultArea').style.display='none'; return; }
+  err.style.display = 'none';
+
+  // Map display names to internal keys
+  const pickedDisplay = piecePool[rnd(piecePool.length)];
+  const isBeethoven = pickedDisplay === 'Beethoven Symphony No.1';
+  const pickedPiece = isBeethoven ? 'Beethoven' : pickedDisplay;
+
+  const count  = Math.random()<0.5 ? 3 : 4;
+  const picked = shuffle(pool).slice(0,count);
+
+  const lower  = picked.map(e=>e.toLowerCase());
+  const elList = lower.length===1 ? lower[0] : lower.slice(0,-1).join(', ')+' and '+lower[lower.length-1];
+
+  let displayPiece, displayMeta, questionHTML;
+
+  if (isBeethoven) {
+    const section = BEETHOVEN_SECTIONS[rnd(BEETHOVEN_SECTIONS.length)];
+    displayPiece = BEETHOVEN_FULL;
+    displayMeta  = section + ' · Analyse using ' + count + ' musical elements';
+    questionHTML = BEETHOVEN_TEMPLATES[rnd(BEETHOVEN_TEMPLATES.length)](section, elList);
+  } else {
+    const comp   = COMPOSERS[pickedPiece];
+    displayPiece = pickedPiece;
+    displayMeta  = 'Analyse using ' + count + ' musical elements';
+    questionHTML = TEMPLATES[rnd(TEMPLATES.length)](comp, pickedPiece, elList);
+  }
+
+  document.getElementById('rPiece').textContent = displayPiece;
+  document.getElementById('rMeta').textContent  = displayMeta;
+  document.getElementById('rPill').textContent  = count+' elements';
+  document.getElementById('rElements').innerHTML = picked.map(el => {
+    const f = FOCUSES[el][rnd(FOCUSES[el].length)];
+    return `<div class="el-card"><div class="el-name">${el}</div><div class="el-focus">e.g. ${f}</div></div>`;
+  }).join('');
+
+  document.getElementById('rQuestion').innerHTML = questionHTML;
+  document.getElementById('rMarks').textContent = '[8 marks]';
+
+  const area = document.getElementById('resultArea');
+  area.style.display = 'block';
+  const inner = area.querySelector('.fade-up');
+  inner.style.animation = 'none'; void inner.offsetWidth; inner.style.animation = '';
+
+  document.getElementById('burst').style.display = 'none';
+  showTimer();
+}
+
+// ── TIMER ──
+const TOTAL = 12*60;
+const CIRC  = 2*Math.PI*70;
+
+let interval = null, remaining = TOTAL, running = false;
+
+function fmt(s) { return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+
+function updateRing() {
+  const fg = document.getElementById('ringFg');
+  fg.style.strokeDasharray  = CIRC;
+  fg.style.strokeDashoffset = CIRC*(1-remaining/TOTAL);
+}
+
+function updateUI() {
+  document.getElementById('ringText').textContent = fmt(remaining);
+  updateRing();
+  const card = document.getElementById('timerCard');
+  card.classList.remove('warning','danger','done');
+  if (remaining <= 0) {
+    card.classList.add('done');
+    document.getElementById('timerLabel').textContent = 'Time is up!';
+    document.getElementById('timerSub').textContent   = 'Pens down';
+    document.getElementById('btnStart').textContent   = 'Done';
+    document.getElementById('btnStart').disabled      = true;
+  } else if (remaining <= 60) {
+    card.classList.add('danger');
+    document.getElementById('timerLabel').textContent = 'Less than 1 minute left!';
+    document.getElementById('timerSub').textContent   = 'Wrap up your answer';
+  } else if (remaining <= 3*60) {
+    card.classList.add('warning');
+    document.getElementById('timerLabel').textContent = '3 minutes remaining';
+    document.getElementById('timerSub').textContent   = 'Start to conclude';
+  } else {
+    document.getElementById('timerLabel').textContent = '12 minute timer';
+    document.getElementById('timerSub').textContent   = 'Running\u2026';
+  }
+}
+
+function startTimer() {
+  if (running) return;
+  running = true;
+  document.getElementById('btnStart').textContent  = 'Running\u2026';
+  document.getElementById('btnStart').disabled     = true;
+  document.getElementById('btnReset').style.display = 'inline-block';
+  interval = setInterval(() => {
+    remaining--;
+    updateUI();
+    if (remaining <= 0) {
+      clearInterval(interval); running = false;
+      setTimeout(() => {
+        const burst = document.getElementById('burst');
+        burst.style.display = 'block';
+        burst.scrollIntoView({ behavior:'smooth', block:'center' });
+      }, 400);
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(interval); running = false; remaining = TOTAL;
+  document.getElementById('btnStart').textContent    = 'Start timer';
+  document.getElementById('btnStart').disabled       = false;
+  document.getElementById('btnReset').style.display  = 'none';
+  document.getElementById('timerCard').classList.remove('warning','danger','done');
+  document.getElementById('timerLabel').textContent  = '12 minute timer';
+  document.getElementById('timerSub').textContent    = 'Ready when you are';
+  document.getElementById('burst').style.display     = 'none';
+  updateUI();
+}
+
+function dismissBurst() {
+  document.getElementById('burst').style.display = 'none';
+}
+
+function showTimer() {
+  const sec = document.getElementById('timerSection');
+  sec.style.display = 'block';
+  resetTimer();
+  sec.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+buildGrid();
+buildPieceGrid();
+</script>
+</body>
+</html>
